@@ -1,0 +1,23 @@
+[Unit]
+Description=AiService - Portal (ASP.NET Core MVC Demo Portal)
+After=network.target consul.service redis-server.service
+Requires=consul.service
+
+[Service]
+Type=simple
+User=aiservice
+Group=aiservice
+WorkingDirectory=/opt/AiService/Portal/Host1
+ExecStart=/usr/bin/dotnet Portal.Host.dll
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5195
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

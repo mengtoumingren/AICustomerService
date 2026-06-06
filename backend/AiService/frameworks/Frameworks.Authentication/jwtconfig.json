@@ -1,0 +1,8 @@
+{
+  "Jwt": {
+    "Issuer": "AiService.Identity",
+    "Audience": "AiService.Clients",
+    "SecretKey": "dev-secret-key-do-not-use-in-production",
+    "ExpiresInMinutes": 60
+  }
+}

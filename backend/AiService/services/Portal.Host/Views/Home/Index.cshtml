@@ -1,0 +1,86 @@
+﻿@model Portal.Host.Models.CustomerPortalLaunchModel
+
+@{
+    ViewData["Title"] = "客户平台演示站点";
+    var authUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/auth/mock";
+}
+
+<div class="container py-5" style="max-width: 860px;">
+    <div class="mb-4">
+        <h1 class="display-6">客户平台演示站点</h1>
+        <p class="text-muted mb-0">输入演示客户信息后，站点会生成凭证编号和签名，并在新窗口打开前端客户自动登录页面。</p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Launch" method="post" target="_blank">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Account" class="form-label"></label>
+                        <input asp-for="Account" class="form-control" />
+                        <span asp-validation-for="Account" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="UserName" class="form-label"></label>
+                        <input asp-for="UserName" class="form-control" />
+                        <span asp-validation-for="UserName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="AppId" class="form-label"></label>
+                        <input asp-for="AppId" class="form-control" />
+                        <span asp-validation-for="AppId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CredentialCode" class="form-label"></label>
+                        <input asp-for="CredentialCode" class="form-control" />
+                        <span asp-validation-for="CredentialCode" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ClientSecret" class="form-label"></label>
+                        <input asp-for="ClientSecret" class="form-control" />
+                        <span asp-validation-for="ClientSecret" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ClientPageBaseUrl" class="form-label"></label>
+                        <input asp-for="ClientPageBaseUrl" class="form-control" />
+                        <span asp-validation-for="ClientPageBaseUrl" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">登录并打开客户聊天页</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="openChatWindow()">登录并打开聊天窗口</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+            <h2 class="h5">Applications.Host 对接配置</h2>
+            <p class="text-muted mb-2">把下面这个地址填到应用的客户登录配置页 authUrl 中：</p>
+            <div class="border rounded bg-light p-3 font-monospace small">@authUrl</div>
+            <div class="mt-3 text-muted small">
+                登录页跳转给前端客户自动登录页时，签名原文为 appId:credentialCode；
+                Applications.Host 回调本页的 authUrl 时，签名原文为 credentialCode。
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function openChatWindow() {
+            var form = document.querySelector('form');
+            var originalTarget = form.target;
+            form.target = 'chatWindow';
+            window.open('', 'chatWindow', 'width=800,height=700,location=no');
+            form.submit();
+            form.target = originalTarget;
+        }
+    </script>
+}

@@ -1,0 +1,65 @@
+# ============================================
+# AiService — .gitignore (Open Source Release)
+# ============================================
+
+# --- IDE / Editor ---
+**/.vs/**
+**/.vscode/**
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Build outputs ---
+**/bin/**
+**/obj/**
+**/Build/**
+**/Release/**
+packages/
+*.nupkg
+*.exe
+*.dll
+*.pdb
+
+# --- .NET ---
+**/secrets.json
+**/appsettings.Local.json
+
+# --- Dependencies ---
+**/node_modules/**
+**/packages/**
+
+# --- Environment files ---
+.env
+.env.*
+!.env.example
+
+# --- Logs ---
+*.log
+**/logs/**
+
+# --- Temp / Cache ---
+tmp/*
+temp_build_check/
+**/ToolPackageLocal/**
+**/ToolPackageStorage/**
+**.user
+**.suo
+**.cache
+.vs/
+coverage/
+.dist/
+.vite/
+dist/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- NuGet ---
+nuget.config
+.nuget/
+
+# --- Deployment (local overrides) ---
+deploy/config/*.local.*

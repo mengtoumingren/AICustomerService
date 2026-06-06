@@ -1,0 +1,23 @@
+[Unit]
+Description=AiService - Knowledge Base Service (Vector Indexing & Semantic Search)
+After=network.target consul.service postgresql.service redis-server.service qdrant.service
+Requires=consul.service
+
+[Service]
+Type=simple
+User=aiservice
+Group=aiservice
+WorkingDirectory=/opt/AiService/KnowledgeBase/Host1
+ExecStart=/usr/bin/dotnet KnowledgeBase.Host.dll
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5274
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

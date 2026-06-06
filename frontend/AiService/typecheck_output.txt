@@ -1,0 +1,4 @@
+
+> ai-service-frontend@0.1.0 typecheck D:\VSProject\AICustomerService-Simple\frontend\AiService
+> tsc -p apps/app/tsconfig.json --noEmit
+

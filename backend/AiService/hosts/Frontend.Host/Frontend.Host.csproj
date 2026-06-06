@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Frontend.Host</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\services\Applications.Host\Applications.Host.csproj" />
+    <ProjectReference Include="..\..\services\Applications.InternalClient\Applications.InternalClient.csproj" />
+    <ProjectReference Include="..\..\frameworks\Frameworks.EventBusCAP\Frameworks.EventBusCAP.csproj" />
+    <ProjectReference Include="..\..\frameworks\Frameworks.ServiceCommunication\Frameworks.ServiceCommunication.csproj" />
+  </ItemGroup>
+
+  <!-- Force consistent EF Core version across transitive dependencies -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+
+  <!--
+    Referenced Applications.Host is a Web SDK project whose Content items (appsettings)
+    leak into Frontend.Host's publish output, causing NETSDK1152 duplicates.
+    We only need its compiled DLL — all config comes from Frontend.Host itself.
+  -->
+  <PropertyGroup>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <Target Name="RemoveDuplicateContentFromReferences" AfterTargets="ResolvePublish" BeforeTargets="_CheckForDuplicatePublishOutputFiles">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="(
+        $([System.String]::new('%(RelativePath)').StartsWith('appsettings'))
+      ) And !$([System.String]::new('%(Identity)').Contains('Frontend'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

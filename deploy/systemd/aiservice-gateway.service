@@ -1,0 +1,25 @@
+[Unit]
+Description=AiService - API Gateway (YARP Reverse Proxy)
+After=network.target consul.service
+Requires=consul.service
+Wants=aiservice-identity.service aiservice-teams.service aiservice-applications.service aiservice-knowledgebase.service aiservice-agents.service aiservice-conversation.service
+
+[Service]
+Type=simple
+User=aiservice
+Group=aiservice
+WorkingDirectory=/opt/AiService/APIGateway/Host1
+ExecStart=/usr/bin/dotnet APIGateway.dll
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5233
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

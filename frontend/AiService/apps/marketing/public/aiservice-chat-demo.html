@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIService Chat 接入示例</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2328; background: #f6f8fa; }
+    .container { max-width: 800px; margin: 0 auto; padding: 3rem 1.5rem; }
+    h1 { font-size: 28px; margin-bottom: .5rem; }
+    p { font-size: 15px; line-height: 1.7; color: #656d76; margin-bottom: 2rem; }
+    .card { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .card h2 { font-size: 18px; margin-bottom: 1rem; }
+    code { background: #f6f8fa; padding: .15em .4em; border-radius: 4px; font-size: .85em; }
+    pre { background: #1f2328; color: #e6edf3; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>☁️ AIService Chat 接入示例</h1>
+    <p>将智能客服悬浮框嵌入你的网站首页。替换下方占位符即可使用。</p>
+
+    <div class="card">
+      <h2>📋 方式 A：data 属性（推荐）</h2>
+      <p>在 <code>&lt;head&gt;</code> 或 <code>&lt;body&gt;</code> 末尾加入：</p>
+      <pre>&lt;script
+  src="https://your-domain.com/aiservice-chat.js"
+  data-app-id="app_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  data-api-base-url="https://aiservice.pandorabox.top/portal-api"
+  data-title="在线咨询"
+  data-position="right"
+&gt;&lt;/script&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>📋 方式 B：全局对象配置</h2>
+      <pre>&lt;script&gt;
+  window.AIServiceChat = {
+    appId:      "app_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    apiBaseUrl: "https://aiservice.pandorabox.top/portal-api",
+    title:      "在线咨询",
+    position:   "right",
+    // 如需传入真实用户信息：
+    // user: { account: "real-user-id", name: "张三" }
+  };
+&lt;/script&gt;
+&lt;script src="https://your-domain.com/aiservice-chat.js"&gt;&lt;/script&gt;</pre>
+    </div>
+
+    <div class="card">
+      <h2>🔧 参数说明</h2>
+      <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        <thead>
+          <tr style="text-align:left; border-bottom:2px solid #d0d7de;">
+            <th style="padding:8px 12px 8px 0;">参数</th>
+            <th style="padding:8px 12px;">必填</th>
+            <th style="padding:8px 0 8px 12px;">说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #e8eaed;">
+            <td style="padding:8px 12px 8px 0;"><code>appId</code></td>
+            <td style="padding:8px 12px;">✅</td>
+            <td style="padding:8px 0 8px 12px;">应用编码，格式 <code>app_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></td>
+          </tr>
+          <tr style="border-bottom:1px solid #e8eaed;">
+            <td style="padding:8px 12px 8px 0;"><code>apiBaseUrl</code></td>
+            <td style="padding:8px 12px;">✅</td>
+            <td style="padding:8px 0 8px 12px;">Portal API 地址，脚本会调用 <code>{apiBaseUrl}/api/launch</code></td>
+          </tr>
+          <tr style="border-bottom:1px solid #e8eaed;">
+            <td style="padding:8px 12px 8px 0;"><code>title</code></td>
+            <td style="padding:8px 12px;">❌</td>
+            <td style="padding:8px 0 8px 12px;">按钮文字，默认 "在线咨询"</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e8eaed;">
+            <td style="padding:8px 12px 8px 0;"><code>position</code></td>
+            <td style="padding:8px 12px;">❌</td>
+            <td style="padding:8px 0 8px 12px;">"left" | "right"，默认 "right"</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px 8px 0;"><code>user</code></td>
+            <td style="padding:8px 12px;">❌</td>
+            <td style="padding:8px 0 8px 12px;">传入真实用户身份 <code>{ account, name }</code>；不传则自动生成匿名访客</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>🌐 CORS 说明</h2>
+      <p>如果你的门户与网站不同源，请在 Portal API 服务端配置 CORS 允许跨域请求。</p>
+      <p>脚本默认使用 <code>XMLHttpRequest</code> 发起 POST 请求，无需携带凭据（cookie），因此不需要 <code>Access-Control-Allow-Credentials: true</code>。</p>
+    </div>
+
+    <div class="card">
+      <h2>⏬ 下载</h2>
+      <p>
+        <a href="aiservice-chat.js" download style="display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.5rem;background:#0969da;color:#fff;border-radius:6px;text-decoration:none;font-weight:600;">
+          ⬇ 下载 aiservice-chat.js
+        </a>
+      </p>
+    </div>
+  </div>
+
+</body>
+</html>

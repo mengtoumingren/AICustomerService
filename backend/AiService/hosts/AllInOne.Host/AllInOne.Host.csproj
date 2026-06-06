@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\services\Agents.Host\Agents.Host.csproj" />
+    <ProjectReference Include="..\..\services\Ticket.Host\Ticket.Host.csproj" />
+    <ProjectReference Include="..\..\services\Identity.Host\Identity.Host.csproj" />
+    <ProjectReference Include="..\..\services\Teams.Host\Teams.Host.csproj" />
+    <ProjectReference Include="..\..\services\Applications.Host\Applications.Host.csproj" />
+    <ProjectReference Include="..\..\services\Auditlog.Host\Auditlog.Host.csproj" />
+    <ProjectReference Include="..\..\services\Conversation.Host\Conversation.Host.csproj" />
+    <ProjectReference Include="..\..\services\KnowledgeBase.Host\KnowledgeBase.Host.csproj" />
+  </ItemGroup>
+
+  <!-- Force unified EF Core version across all referenced Host DLLs -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+
+  <!-- Runtime assets from referenced Hosts -->
+  <ItemGroup>
+    <Content Include="Prompts\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!--
+    Referenced service hosts are Web SDK projects whose Content items (appsettings, Prompts)
+    leak into AllInOne's publish output, causing NETSDK1152 duplicates. We only need their
+    compiled DLLs — all config and static assets come from AllInOne itself.
+  -->
+  <PropertyGroup>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+
+  <Target Name="RemoveDuplicateContentFromReferences" AfterTargets="ResolvePublish" BeforeTargets="_CheckForDuplicatePublishOutputFiles">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="(
+        $([System.String]::new('%(RelativePath)').StartsWith('appsettings')) Or
+        $([System.String]::new('%(RelativePath)').StartsWith('Prompts')) Or
+        $([System.String]::new('%(RelativePath)').Contains('temp_build_check')) Or
+        $([System.String]::new('%(RelativePath)').Equals('jwtconfig.json'))
+      ) And !$([System.String]::new('%(Identity)').Contains('AllInOne'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

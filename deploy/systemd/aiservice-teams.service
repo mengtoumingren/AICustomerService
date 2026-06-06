@@ -1,0 +1,23 @@
+[Unit]
+Description=AiService - Teams Service (Team & Group Management)
+After=network.target consul.service postgresql.service redis-server.service
+Requires=consul.service
+
+[Service]
+Type=simple
+User=aiservice
+Group=aiservice
+WorkingDirectory=/opt/AiService/Teams/Host1
+ExecStart=/usr/bin/dotnet Teams.Host.dll
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5272
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

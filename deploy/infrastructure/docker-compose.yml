@@ -1,0 +1,112 @@
+# =============================================================================
+# AiService 基础设施 — Docker Compose
+# 适用于不想在宿主机直接安装基础设施服务的场景
+# =============================================================================
+
+# 用法:
+#   docker compose -f deploy/infrastructure/docker-compose.yml up -d
+#   docker compose -f deploy/infrastructure/docker-compose.yml ps
+
+# 注意:
+#   - 应用服务和 Nginx 仍在宿主机上以 systemd 方式运行 (非容器化)
+#   - 本文件仅管理基础设施: PostgreSQL, Redis, RabbitMQ, Consul, Qdrant
+#   - Ollama 需单独安装 (GPU 直通复杂)
+
+name: aiservice-infra
+
+services:
+  postgresql:
+    image: postgres:16-alpine
+    container_name: aiservice-postgresql
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: aiservice
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me_deploy}
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+      - ./postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiservice"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: aiservice-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379"
+    volumes:
+      - redis-data:/data
+      - ./redis/redis-production.conf:/usr/local/etc/redis/redis.conf:ro
+    command: redis-server /usr/local/etc/redis/redis.conf
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: aiservice-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: aiservice
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-change_me_deploy}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - rabbitmq-log:/var/log/rabbitmq
+      - ./rabbitmq/rabbitmq-production.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  consul:
+    image: hashicorp/consul:1.19
+    container_name: aiservice-consul
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8500:8500"
+      - "127.0.0.1:8600:8600/udp"
+    volumes:
+      - consul-data:/consul/data
+      - ./consul/consul.hcl:/consul/config/consul.hcl:ro
+    command: agent -config-dir=/consul/config
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: aiservice-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    environment:
+      QDRANT__SERVICE__GRPC_PORT: 6334
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:6333/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgresql-data:
+  redis-data:
+  rabbitmq-data:
+  rabbitmq-log:
+  consul-data:
+  qdrant-data:
